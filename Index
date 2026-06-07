@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Dictionary - A is for...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background-color: #2c1810;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .book-container {
+            width: 100%;
+            max-width: 900px;
+            height: 700px;
+            position: relative;
+            background-color: #c4a882;
+            border: 12px solid #2c1810;
+            box-shadow: 
+                0 0 0 4px #c4a882,
+                0 0 0 8px #2c1810,
+                0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 60px 80px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .page-title {
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: #2c1810;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .scroll-container {
+            height: calc(100% - 180px);
+            overflow-y: auto;
+            padding-right: 20px;
+            margin-bottom: 20px;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .scroll-container::-webkit-scrollbar-track {
+            background: #d4b896;
+            border-radius: 5px;
+        }
+
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #8b7355;
+            border-radius: 5px;
+        }
+
+        .scroll-container::-webkit-scrollbar-thumb:hover {
+            background: #6b5344;
+        }
+
+        .term-container {
+            margin-top: 20px;
+        }
+
+        .term {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #8b7355;
+        }
+
+        .term:last-child {
+            border-bottom: none;
+        }
+
+        .term-name {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #2c1810;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        .term-definition {
+            font-size: 1.15rem;
+            color: #3d2817;
+            line-height: 1.6;
+        }
+
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 5rem;
+            color: #2c1810;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s ease;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .nav-arrow:hover {
+            color: #8b4513;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-arrow.left {
+            left: 10px;
+        }
+
+        .nav-arrow.right {
+            right: 10px;
+        }
+
+        .nav-arrow.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-arrow.disabled:hover {
+            color: #2c1810;
+            transform: translateY(-50%) scale(1);
+        }
+
+        .page-number {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+            color: #2c1810;
+            font-weight: bold;
+        }
+
+        .cover-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 60px;
+        }
+
+        .cover-subtitle-top {
+            font-size: 2.2rem;
+            font-style: italic;
+            color: #2c1810;
+            margin-bottom: 10px;
+        }
+
+        .cover-title {
+            font-size: 5.5rem;
+            font-weight: bold;
+            color: #2c1810;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        .cover-subtitle {
+            font-size: 1.8rem;
+            color: #3d2817;
+            margin-bottom: 50px;
+            font-style: italic;
+        }
+
+        .start-button {
+            font-size: 1.5rem;
+            padding: 20px 50px;
+            background-color: #2c1810;
+            color: #c4a882;
+            border: none;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            transition: all 0.3s ease;
+            margin-bottom: 60px;
+        }
+
+        .start-button:hover {
+            background-color: #8b4513;
+            transform: scale(1.05);
+        }
+
+        .cover-author {
+            font-size: 1.6rem;
+            font-style: italic;
+            color: #2c1810;
+            margin-bottom: 15px;
+        }
+
+        .cover-class {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2c1810;
+            margin-bottom: 25px;
+        }
+
+        .cover-teacher {
+            font-size: 1.8rem;
+            font-style: italic;
+            color: #3d2817;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 50px;
+            right: 100px;
+            font-size: 0.9rem;
+            color: #8b7355;
+            font-style: italic;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .book-container {
+                height: 600px;
+                border-width: 8px;
+            }
+
+            .page {
+                padding: 40px 50px;
+            }
+
+            .page-title {
+                font-size: 3rem;
+            }
+
+            .scroll-container {
+                height: calc(100% - 150px);
+            }
+
+            .term-name {
+                font-size: 1.3rem;
+            }
+
+            .term-definition {
+                font-size: 1rem;
+            }
+
+            .nav-arrow {
+                font-size: 3.5rem;
+                padding: 10px;
+            }
+
+            .cover-title {
+                font-size: 3.5rem;
+            }
+
+            .cover-class {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="book-container">
+        <!-- Cover Page -->
+        <div class="page cover-page active" id="page-cover">
+            <div class="cover-subtitle-top">Technical English II</div>
+            <div class="cover-title">IT Dictionary</div>
+            <div class="cover-subtitle">A Technical Glossary for Computing</div>
+            <button class="start-button" onclick="goToPage(1)">Open →</button>
+            <div class="cover-author">Bryanna Pallero Recurt</div>
+            <div class="cover-class">3MA</div>
+            <div class="cover-teacher">Teacher Lorena Punciolo</div>
+        </div>
+
+        <div class="page" id="page-A">
+            <div class="page-title">A IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Access Request</div>
+                        <div class="term-definition">A request made by a user to view or manipulate data, written in a data-manipulation language and processed by the DBMS.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Administrative Tasks</div>
+                        <div class="term-definition">Duties performed by a systems administrator, such as deploying software, designing databases, looking after network security, and setting up user accounts.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 1</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-B">
+            <div class="page-title">B IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Batch</div>
+                        <div class="term-definition">Programs that run automatically without any terminal or user interaction.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Barcode</div>
+                        <div class="term-definition">A unique identifier for a product, which can serve as a primary key in an inventory database.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 2</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-C">
+            <div class="page-title">C IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Cell</div>
+                        <div class="term-definition">The intersection of a row and a column in a spreadsheet where data or a formula is entered.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Cloud Database</div>
+                        <div class="term-definition">A modern database type that breaks new ground in how data is collected, stored, managed, and used over the internet.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Column</div>
+                        <div class="term-definition">A vertical series of cells in a spreadsheet, or a specific category of data (a field) in a database table.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Conceptual Schema</div>
+                        <div class="term-definition">The overall logical design of the database.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Crash</div>
+                        <div class="term-definition">When a computer system, disk drive, or program suddenly stops working.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 3</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-D">
+            <div class="page-title">D IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Data-manipulation Language</div>
+                        <div class="term-definition">A higher-level computer language understood by the DBMS, used by users to make access requests.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Database</div>
+                        <div class="term-definition">An organized collection of information or data typically stored electronically in a computer system, modeled in rows and columns.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Database Management System (DBMS)</div>
+                        <div class="term-definition">The software that controls a database. It handles access requests, shields users from machine code, and determines what information each user is permitted to see.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Deploy</div>
+                        <div class="term-definition">To install new software or upgrades on many computers at the same time.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Disk Drive</div>
+                        <div class="term-definition">A hardware component that stores data; administrators must check them to ensure they are functioning smoothly.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 4</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-E">
+            <div class="page-title">E IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Error Message</div>
+                        <div class="term-definition">A notification generated by a spreadsheet or database when a formula is misspelled, the wrong formula is chosen, or a syntax error occurs.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">External Schema</div>
+                        <div class="term-definition">The specific, permitted view of the data that a particular user is allowed to see.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 5</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-F">
+            <div class="page-title">F IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Field</div>
+                        <div class="term-definition">An individual item of data (such as a number, name, or address). In a database table, fields act as the columns containing specific information about an item.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Fixed-format Record</div>
+                        <div class="term-definition">A record structure that contains different types of data stored separately.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Form</div>
+                        <div class="term-definition">A database object used as an interface for entering data into tables.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Formula / Function</div>
+                        <div class="term-definition">A mathematical instruction used in a spreadsheet to perform calculations (e.g., =SUM(), =IF()).</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 6</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-H">
+            <div class="page-title">H IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Hierarchical Database</div>
+                        <div class="term-definition">An early, simple, but inflexible navigational database system used to store and manipulate data.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 7</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-I">
+            <div class="page-title">I IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Image Compression Techniques</div>
+                        <div class="term-definition">Methods used to reduce the size of graphics images (like X-rays and medical scans) so they can be efficiently stored in a database.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Internal Schema</div>
+                        <div class="term-definition">The way that the data is physically held and stored on the hardware.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 8</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-L">
+            <div class="page-title">L IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Logical Record</div>
+                        <div class="term-definition">The collection of data relating to one subject, constructed by the DBMS from physical records and presented to the user.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Logs</div>
+                        <div class="term-definition">Data that a program or computer produces while it runs, used by administrators to show how well the system is working.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 9</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-M">
+            <div class="page-title">M IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Multi-user Database</div>
+                        <div class="term-definition">A database system that allows access and processing by more than one user simultaneously.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 10</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-N">
+            <div class="page-title">N IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Navigational Database</div>
+                        <div class="term-definition">The original systems (hierarchical and network models) used in the 1960s to store and manipulate data.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Network Database</div>
+                        <div class="term-definition">A flexible navigational database model that allowed multiple relationships between data points.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">NoSQL Database</div>
+                        <div class="term-definition">A modern database introduced to handle the growth of the internet, designed for faster speed and processing of unstructured data.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 11</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-O">
+            <div class="page-title">O IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Object (Database)</div>
+                        <div class="term-definition">The different structural parts of a database, such as tables, forms, and reports.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Object-oriented Database</div>
+                        <div class="term-definition">A type of database system that became popular in the 1990s.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Optical Character Recognition (OCR)</div>
+                        <div class="term-definition">Technology used to scan paper documents and convert them into digital data, solving the problem of slow manual data entry.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 12</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-P">
+            <div class="page-title">P IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Permissions</div>
+                        <div class="term-definition">Settings on a computer, file, or folder that dictate who is allowed to use or access it.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Physical Record</div>
+                        <div class="term-definition">The data exactly as it is physically stored on the hardware.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Primary Key</div>
+                        <div class="term-definition">A specific field in a database record (e.g., a Staff ID or Barcode) that must be completely unique, ensuring no two records hold the exact same data.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 13</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-Q">
+            <div class="page-title">Q IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Query</div>
+                        <div class="term-definition">A request for specific data or information from a database table or a combination of tables.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Query Language (QL)</div>
+                        <div class="term-definition">Any computer programming language (like SQL) that requests and finds data from a database by sending queries.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 14</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-R">
+            <div class="page-title">R IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Record</div>
+                        <div class="term-definition">Each row in a database table, containing a complete set of fields with information about one specific item (like a patient, employee, or product).</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Relational Database</div>
+                        <div class="term-definition">A type of database model that became highly popular in the 1980s.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Report</div>
+                        <div class="term-definition">A database object that pulls data from one or more tables, formats it so it looks good, and makes it suitable for printing.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Retrieve a Record</div>
+                        <div class="term-definition">The action of pulling specific data out of a database to view it.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Row</div>
+                        <div class="term-definition">A horizontal series of cells in a spreadsheet, which corresponds to a single record in a database table.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 15</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-S">
+            <div class="page-title">S IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Self-driving Database</div>
+                        <div class="term-definition">A modern, automated database type breaking new ground in how data is managed and used.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Spreadsheet</div>
+                        <div class="term-definition">An application used for organizing data in rows and columns and performing calculations using formulae.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Structured Query Language (SQL)</div>
+                        <div class="term-definition">The predominant language used by most modern databases for writing and querying data.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Syntax Errors</div>
+                        <div class="term-definition">Formatting mistakes in a code or access request that the DBMS checks for before processing.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Systems Administrator</div>
+                        <div class="term-definition">An IT professional responsible for managing whole computer systems and networks, including deploying software, managing security, and troubleshooting.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 16</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-T">
+            <div class="page-title">T IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Table</div>
+                        <div class="term-definition">A database object that looks like a spreadsheet, consisting of rows (records) and columns (fields). Most databases have at least two tables.</div>
+                    </div>
+                    <div class="term">
+                        <div class="term-name">Transaction</div>
+                        <div class="term-definition">An event or action (like admitting a patient) that enters the database system for processing, requiring the computer to retrieve and update related data.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 17</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-U">
+            <div class="page-title">U IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Unique</div>
+                        <div class="term-definition">A requirement for a primary key; the data in this field must not be repeated in any other record.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 18</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="page" id="page-W">
+            <div class="page-title">W IS FOR:</div>
+            <div class="scroll-container">
+                <div class="term-container">
+                    <div class="term">
+                        <div class="term-name">Worksheet</div>
+                        <div class="term-definition">The main working page or file in a spreadsheet application.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-number">Page 19</div>
+            <div class="scroll-hint">↓ Scroll for more</div>
+        </div>
+
+        <div class="nav-arrow left disabled" id="prevArrow" onclick="prevPage()">‹</div>
+        <div class="nav-arrow right" id="nextArrow" onclick="nextPage()">›</div>
+    </div>
+
+    <script>
+        const pages = ['cover', 'A', 'B', 'C', 'D', 'E', 'F', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'W'];
+        let currentPageIndex = 0;
+
+        function updatePage() {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            const currentPage = document.getElementById('page-' + pages[currentPageIndex]);
+            if (currentPage) {
+                currentPage.classList.add('active');
+                
+                // Reset scroll position to top
+                const scrollContainer = currentPage.querySelector('.scroll-container');
+                if (scrollContainer) {
+                    scrollContainer.scrollTop = 0;
+                }
+            }
+
+            const prevArrow = document.getElementById('prevArrow');
+            const nextArrow = document.getElementById('nextArrow');
+
+            if (currentPageIndex === 0) {
+                prevArrow.classList.add('disabled');
+            } else {
+                prevArrow.classList.remove('disabled');
+            }
+
+            if (currentPageIndex === pages.length - 1) {
+                nextArrow.classList.add('disabled');
+            } else {
+                nextArrow.classList.remove('disabled');
+            }
+        }
+
+        function nextPage() {
+            if (currentPageIndex < pages.length - 1) {
+                currentPageIndex++;
+                updatePage();
+            }
+        }
+
+        function prevPage() {
+            if (currentPageIndex > 0) {
+                currentPageIndex--;
+                updatePage();
+            }
+        }
+
+        function goToPage(index) {
+            currentPageIndex = index;
+            updatePage();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextPage();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevPage();
+            }
+        });
+
+        updatePage();
+    </script>
+</body>
+</html>>
